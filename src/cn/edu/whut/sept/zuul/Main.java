@@ -12,6 +12,15 @@ package cn.edu.whut.sept.zuul;
 public class Main {
 
     /**
+     * 私有构造器，禁止实例化。
+     * <p>
+     * 该类仅作为程序入口，只提供静态的 {@link #main(String[])} 方法，
+     * 无需创建实例。
+     */
+    private Main() {
+    }
+
+    /**
      * 程序主入口。
      * <p>
      * 创建 {@link Game} 实例（在其构造过程中完成房间迷宫与解析器的初始化），
