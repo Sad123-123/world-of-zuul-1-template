@@ -10,7 +10,9 @@ package cn.edu.whut.sept.zuul;
  * {@link #play()} 方法。
  * <p>
  * {@link Game} 类的实例将创建并初始化所有其他类：它创建所有房间并将它们连接成迷宫；
- * 它创建解析器接收用户输入，并将用户输入转换成命令后开始运行游戏。
+ * 它创建命令注册表 {@link CommandRegistry} 并登记所有命令；它创建解析器接收用户输入，
+ * 并将用户输入转换成命令后开始运行游戏。命令的分派采用命令（Command）模式实现，
+ * 由 {@link CommandAction} 的各具体实现类负责具体命令的处理逻辑。
  *
  * @author Michael Kölling and David J. Barnes
  * @version 1.0
@@ -21,14 +23,31 @@ public class Game
     private Parser parser;
     /** 玩家当前所在的房间。 */
     private Room currentRoom;
+    /** 命令注册表，维护命令词与命令对象的映射。 */
+    private CommandRegistry registry;
 
     /**
-     * 构造游戏，创建房间迷宫并初始化解析器。
+     * 构造游戏，创建房间迷宫、初始化命令注册表与解析器。
      */
     public Game()
     {
         createRooms();
-        parser = new Parser();
+        registry = new CommandRegistry();
+        registerCommands();
+        parser = new Parser(registry);
+    }
+
+    /**
+     * 向命令注册表登记游戏中所有支持的命令。
+     * <p>
+     * 新增命令时，只需新增一个实现 {@link CommandAction} 的类，
+     * 并在此处增加一行 {@code register} 调用即可，无需改动命令分派逻辑。
+     */
+    private void registerCommands()
+    {
+        registry.register("help", new HelpAction());
+        registry.register("go", new GoAction());
+        registry.register("quit", new QuitAction());
     }
 
     /**
@@ -101,103 +120,54 @@ public class Game
     /**
      * 执行用户输入的游戏指令。
      * <p>
-     * 注意：当前实现使用一连串 {@code if/else} 语句根据命令词分派到不同的处理逻辑。
-     * 从面向对象设计原则来看，这种方案不够理想——每新增一个命令都要在此处增加一个
-     * 分支，导致该方法不断膨胀。后续任务中将通过“命令模式”对其进行重构，
-     * 使命令处理更模块化，新命令的加入更轻松。
+     * 采用命令（Command）模式：根据命令词从 {@link CommandRegistry} 中查找对应的
+     * {@link CommandAction} 并调用其 {@link CommandAction#execute(Game, Command)} 方法，
+     * 将命令处理逻辑从 if/else 链解耦为多态调用，使新命令的加入更轻松。
      *
      * @param command 待处理的游戏指令，由解析器从用户输入内容生成
      * @return 如果执行的是游戏结束指令，则返回 {@code true}；否则返回 {@code false}
      */
     private boolean processCommand(Command command)
     {
-        boolean wantToQuit = false;
-
-        // 未知命令：打印提示后直接返回，不结束游戏
         if(command.isUnknown()) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
-        // 根据命令词分派到对应的处理逻辑
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        // 其余命令均不识别（理论上不会到达，因为 CommandWords 已做校验）
-        return wantToQuit;
-    }
-
-    // 以下为用户命令的具体实现：
-
-    /**
-     * 执行 {@code help} 指令，在终端打印游戏帮助信息，
-     * 其中包括游戏中用户可以输入的所有命令列表。
-     */
-    private void printHelp()
-    {
-        System.out.println("You are lost. You are alone. You wander");
-        System.out.println("around at the university.");
-        System.out.println();
-        System.out.println("Your command words are:");
-        parser.showCommands();
-    }
-
-    /**
-     * 执行 {@code go} 指令，向房间的指定方向出口移动。
-     * <p>
-     * 如果该出口连接了另一个房间，则进入该房间并打印其长描述；
-     * 如果命令没有指定方向，或该方向没有出口，则打印对应的错误提示。
-     *
-     * @param command 携带移动方向的游戏指令
-     */
-    private void goRoom(Command command)
-    {
-        if(!command.hasSecondWord()) {
-            // 命令没有携带方向，无法确定去向
-            System.out.println("Go where?");
-            return;
-        }
-
-        String direction = command.getSecondWord();
-
-        // 尝试离开当前房间，获取目标方向的相邻房间
-        Room nextRoom = currentRoom.getExit(direction);
-
-        if (nextRoom == null) {
-            // 该方向没有出口
-            System.out.println("There is no door!");
-        }
-        else {
-            // 移动成功，切换当前房间并打印新房间描述
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
-        }
-    }
-
-    /**
-     * 执行 {@code quit} 指令，用于退出游戏。
-     * <p>
-     * 如果命令中带有其他参数，则进一步询问用户是否真的要退出；
-     * 否则确认退出。
-     *
-     * @param command 待处理的退出指令
-     * @return 如果游戏需要退出则返回 {@code true}，否则返回 {@code false}
-     */
-    private boolean quit(Command command)
-    {
-        if(command.hasSecondWord()) {
-            System.out.println("Quit what?");
+        // 根据命令词查找对应的命令对象
+        CommandAction action = registry.getAction(command.getCommandWord());
+        if (action == null) {
+            System.out.println("I don't know what you mean...");
             return false;
         }
-        else {
-            return true;  // 发出退出信号
-        }
+        return action.execute(this, command);
+    }
+
+    /**
+     * 打印所有可用的命令词，供 {@code help} 命令调用。
+     */
+    public void showCommands()
+    {
+        registry.showAll();
+    }
+
+    /**
+     * 返回玩家当前所在的房间。
+     *
+     * @return 当前房间
+     */
+    public Room getCurrentRoom()
+    {
+        return currentRoom;
+    }
+
+    /**
+     * 设置玩家当前所在的房间。
+     *
+     * @param room 新的当前房间
+     */
+    public void setCurrentRoom(Room room)
+    {
+        currentRoom = room;
     }
 }

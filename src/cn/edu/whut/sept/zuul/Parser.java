@@ -6,7 +6,7 @@ import java.util.Scanner;
  * 该类是游戏的输入解析器。
  * <p>
  * 负责从标准输入（{@code System.in}）读取用户输入的一行文本，
- * 将其切分为命令词与第二词，并通过 {@link CommandWords} 校验命令合法性，
+ * 将其切分为命令词与第二词，并通过 {@link CommandRegistry} 校验命令合法性，
  * 最终封装为 {@link Command} 对象返回给游戏主控类 {@link Game}。
  *
  * @author Michael Kölling and David J. Barnes
@@ -14,17 +14,19 @@ import java.util.Scanner;
  */
 public class Parser
 {
-    /** 命令词表，用于校验读取到的命令是否合法。 */
-    private CommandWords commands;
+    /** 命令注册表，用于校验读取到的命令是否合法。 */
+    private CommandRegistry commands;
     /** 绑定标准输入的读取器。 */
     private Scanner reader;
 
     /**
-     * 构造解析器，初始化命令词表与标准输入读取器。
+     * 构造解析器，使用给定的命令注册表校验命令合法性。
+     *
+     * @param commands 命令注册表，由 {@link Game} 创建并登记所有命令
      */
-    public Parser()
+    public Parser(CommandRegistry commands)
     {
-        commands = new CommandWords();
+        this.commands = commands;
         reader = new Scanner(System.in);
     }
 
@@ -64,13 +66,5 @@ public class Parser
         else {
             return new Command(null, word2);
         }
-    }
-
-    /**
-     * 打印所有合法命令词，供 {@code help} 命令调用。
-     */
-    public void showCommands()
-    {
-        commands.showAll();
     }
 }
