@@ -48,6 +48,7 @@ public class Game
         registry.register("help", new HelpAction());
         registry.register("go", new GoAction());
         registry.register("quit", new QuitAction());
+        registry.register("look", new LookAction());
     }
 
     /**
@@ -81,6 +82,16 @@ public class Game
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+
+        // 向房间中放置物件
+        outside.addItem(new Item("a university sign", 10.0));
+        outside.addItem(new Item("a wooden bench", 25.0));
+        theater.addItem(new Item("a projector", 12.0));
+        pub.addItem(new Item("a pint of beer", 0.5));
+        pub.addItem(new Item("a bar stool", 5.0));
+        lab.addItem(new Item("a computer", 8.0));
+        lab.addItem(new Item("a keyboard", 1.0));
+        office.addItem(new Item("a filing cabinet", 40.0));
 
         currentRoom = outside;  // 游戏从 outside 房间开始
     }
