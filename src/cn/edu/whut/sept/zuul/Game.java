@@ -1,5 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 /**
  * 该类是“World-of-Zuul”应用程序的主类。
  * <p>
@@ -25,6 +28,8 @@ public class Game
     private Room currentRoom;
     /** 命令注册表，维护命令词与命令对象的映射。 */
     private CommandRegistry registry;
+    /** 房间历史记录栈，用于实现 back 命令的逐层回退。 */
+    private final Deque<Room> roomHistory;
 
     /**
      * 构造游戏，创建房间迷宫、初始化命令注册表与解析器。
@@ -35,6 +40,7 @@ public class Game
         registry = new CommandRegistry();
         registerCommands();
         parser = new Parser(registry);
+        roomHistory = new ArrayDeque<>();
     }
 
     /**
@@ -49,6 +55,7 @@ public class Game
         registry.register("go", new GoAction());
         registry.register("quit", new QuitAction());
         registry.register("look", new LookAction());
+        registry.register("back", new BackAction());
     }
 
     /**
@@ -173,12 +180,30 @@ public class Game
     }
 
     /**
-     * 设置玩家当前所在的房间。
+     * 移动到指定房间，并在移动前将当前房间记录到历史栈中，供 {@code back} 命令回退。
      *
-     * @param room 新的当前房间
+     * @param nextRoom 要进入的房间
      */
-    public void setCurrentRoom(Room room)
+    public void moveTo(Room nextRoom)
     {
-        currentRoom = room;
+        roomHistory.push(currentRoom);  // 记录离开的房间
+        currentRoom = nextRoom;
+    }
+
+    /**
+     * 回退到上一个房间。
+     * <p>
+     * 从历史栈中弹出上一个房间并进入；若历史栈为空（已在游戏起点），
+     * 则无法回退。
+     *
+     * @return 若成功回退返回 {@code true}，否则返回 {@code false}
+     */
+    public boolean goBack()
+    {
+        if (roomHistory.isEmpty()) {
+            return false;
+        }
+        currentRoom = roomHistory.pop();
+        return true;
     }
 }

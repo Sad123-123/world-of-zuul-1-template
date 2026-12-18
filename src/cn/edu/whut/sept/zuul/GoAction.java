@@ -41,7 +41,7 @@ public class GoAction implements CommandAction
         }
         else {
             // 移动成功，切换当前房间并打印新房间描述
-            game.setCurrentRoom(nextRoom);
+            game.moveTo(nextRoom);
             System.out.println(nextRoom.getLongDescription());
         }
         return false;
