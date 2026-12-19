@@ -9,8 +9,7 @@ import java.util.HashMap;
  * 该类表示迷宫中的一个房间。
  * <p>
  * 每个房间拥有一段文字描述、若干通向相邻房间的出口，以及房间内放置的物件列表。
- * 出口以“方向 → 相邻房间”的键值对形式保存在 {@link HashMap} 中，
- * 方向（如 {@code "east"}、{@code "north"}）作为键，相邻房间对象作为值；
+ * 出口以“方向 → 相邻房间”的键值对形式保存在 {@link HashMap} 中；
  * 物件以 {@link Item} 对象的形式保存在 {@link List} 中，可存放任意数量的物件。
  *
  * @author Michael Kölling and David J. Barnes
@@ -59,6 +58,43 @@ public class Room
     }
 
     /**
+     * 从房间中移除一个物件。
+     *
+     * @param item 要移除的物件
+     * @return 若物件存在并成功移除返回 {@code true}，否则返回 {@code false}
+     */
+    public boolean removeItem(Item item)
+    {
+        return items.remove(item);
+    }
+
+    /**
+     * 在房间中按名称查找物件（不区分大小写）。
+     *
+     * @param name 物件的名称
+     * @return 匹配的物件；若不存在返回 {@code null}
+     */
+    public Item findItem(String name)
+    {
+        for (Item item : items) {
+            if (item.getName().equalsIgnoreCase(name)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 返回房间中所有物件。
+     *
+     * @return 房间内物件列表
+     */
+    public List<Item> getItems()
+    {
+        return items;
+    }
+
+    /**
      * 判断房间中是否放置了物件。
      *
      * @return 若房间中有物件返回 {@code true}，否则返回 {@code false}
@@ -66,6 +102,20 @@ public class Room
     public boolean hasItems()
     {
         return !items.isEmpty();
+    }
+
+    /**
+     * 返回房间中所有物件的总重量。
+     *
+     * @return 物件总重量（千克）
+     */
+    public double getTotalWeight()
+    {
+        double total = 0.0;
+        for (Item item : items) {
+            total += item.getWeight();
+        }
+        return total;
     }
 
     /**

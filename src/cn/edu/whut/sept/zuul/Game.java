@@ -13,9 +13,10 @@ import java.util.Deque;
  * {@link #play()} 方法。
  * <p>
  * {@link Game} 类的实例将创建并初始化所有其他类：它创建所有房间并将它们连接成迷宫；
- * 它创建命令注册表 {@link CommandRegistry} 并登记所有命令；它创建解析器接收用户输入，
- * 并将用户输入转换成命令后开始运行游戏。命令的分派采用命令（Command）模式实现，
- * 由 {@link CommandAction} 的各具体实现类负责具体命令的处理逻辑。
+ * 它创建玩家 {@link Player}、命令注册表 {@link CommandRegistry} 并登记所有命令；
+ * 它创建解析器接收用户输入，并将用户输入转换成命令后开始运行游戏。
+ * 命令的分派采用命令（Command）模式实现，由 {@link CommandAction} 的各具体实现类负责
+ * 具体命令的处理逻辑。
  *
  * @author Michael Kölling and David J. Barnes
  * @version 1.0
@@ -24,19 +25,20 @@ public class Game
 {
     /** 解析器，用于读取并解析用户的输入。 */
     private Parser parser;
-    /** 玩家当前所在的房间。 */
-    private Room currentRoom;
+    /** 玩家对象，保存玩家状态（姓名、当前房间、随身物品等）。 */
+    private Player player;
     /** 命令注册表，维护命令词与命令对象的映射。 */
     private CommandRegistry registry;
     /** 房间历史记录栈，用于实现 back 命令的逐层回退。 */
     private final Deque<Room> roomHistory;
 
     /**
-     * 构造游戏，创建房间迷宫、初始化命令注册表与解析器。
+     * 构造游戏，创建房间迷宫、玩家、命令注册表与解析器。
      */
     public Game()
     {
-        createRooms();
+        Room startRoom = createRooms();
+        player = new Player("player", startRoom);
         registry = new CommandRegistry();
         registerCommands();
         parser = new Parser(registry);
@@ -56,16 +58,22 @@ public class Game
         registry.register("quit", new QuitAction());
         registry.register("look", new LookAction());
         registry.register("back", new BackAction());
+        registry.register("take", new TakeAction());
+        registry.register("drop", new DropAction());
+        registry.register("items", new ItemsAction());
+        registry.register("eat", new EatAction());
     }
 
     /**
      * 创建所有房间对象并连接其出口，用以构建迷宫。
      * <p>
      * 共创建 5 个房间（outside、theater、pub、lab、office），
-     * 并通过 {@link Room#setExit(String, Room)} 建立它们之间的方向联系，
-     * 最后将起点房间设为 outside。
+     * 并通过 {@link Room#setExit(String, Room)} 建立它们之间的方向联系；
+     * 向房间中放置物件，并随机选择一个房间放置 magic cookie。
+     *
+     * @return 游戏的起点房间（outside）
      */
-    private void createRooms()
+    private Room createRooms()
     {
         Room outside, theater, pub, lab, office;
 
@@ -91,16 +99,21 @@ public class Game
         office.setExit("west", lab);
 
         // 向房间中放置物件
-        outside.addItem(new Item("a university sign", 10.0));
-        outside.addItem(new Item("a wooden bench", 25.0));
-        theater.addItem(new Item("a projector", 12.0));
-        pub.addItem(new Item("a pint of beer", 0.5));
-        pub.addItem(new Item("a bar stool", 5.0));
-        lab.addItem(new Item("a computer", 8.0));
-        lab.addItem(new Item("a keyboard", 1.0));
-        office.addItem(new Item("a filing cabinet", 40.0));
+        outside.addItem(new Item("sign", "a university sign", 10.0));
+        outside.addItem(new Item("bench", "a wooden bench", 25.0));
+        theater.addItem(new Item("projector", "a projector", 12.0));
+        pub.addItem(new Item("beer", "a pint of beer", 0.5));
+        pub.addItem(new Item("stool", "a bar stool", 5.0));
+        lab.addItem(new Item("computer", "a computer", 8.0));
+        lab.addItem(new Item("keyboard", "a keyboard", 1.0));
+        office.addItem(new Item("cabinet", "a filing cabinet", 40.0));
 
-        currentRoom = outside;  // 游戏从 outside 房间开始
+        // 随机选择一个房间放置 magic cookie
+        Room[] rooms = { outside, theater, pub, lab, office };
+        int randomIndex = (int) (Math.random() * rooms.length);
+        rooms[randomIndex].addItem(new Item("cookie", "a magic cookie", 1.0));
+
+        return outside;  // 游戏从 outside 房间开始
     }
 
     /**
@@ -132,7 +145,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -170,13 +183,23 @@ public class Game
     }
 
     /**
+     * 返回玩家对象。
+     *
+     * @return 玩家对象
+     */
+    public Player getPlayer()
+    {
+        return player;
+    }
+
+    /**
      * 返回玩家当前所在的房间。
      *
      * @return 当前房间
      */
     public Room getCurrentRoom()
     {
-        return currentRoom;
+        return player.getCurrentRoom();
     }
 
     /**
@@ -186,8 +209,8 @@ public class Game
      */
     public void moveTo(Room nextRoom)
     {
-        roomHistory.push(currentRoom);  // 记录离开的房间
-        currentRoom = nextRoom;
+        roomHistory.push(player.getCurrentRoom());  // 记录离开的房间
+        player.setCurrentRoom(nextRoom);
     }
 
     /**
@@ -203,7 +226,7 @@ public class Game
         if (roomHistory.isEmpty()) {
             return false;
         }
-        currentRoom = roomHistory.pop();
+        player.setCurrentRoom(roomHistory.pop());
         return true;
     }
 }

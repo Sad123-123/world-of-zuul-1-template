@@ -3,29 +3,43 @@ package cn.edu.whut.sept.zuul;
 /**
  * 游戏中的物件（Item）。
  * <p>
- * 每个物件拥有一段文字描述和一个重量值。物件可以放置在房间中，
- * 供玩家通过 {@code look} 命令查看。
+ * 每个物件拥有一个名称（用于 {@code take}、{@code drop}、{@code eat} 等命令识别）、
+ * 一段文字描述和一个重量值。
  *
  * @author Michael Kölling and David J. Barnes
  * @version 1.0
  */
 public class Item
 {
+    /** 物件的名称，用于命令识别。 */
+    private final String name;
     /** 物件的文字描述。 */
     private final String description;
     /** 物件的重量，单位千克。 */
     private final double weight;
 
     /**
-     * 构造一个指定描述与重量的物件。
+     * 构造一个指定名称、描述与重量的物件。
      *
+     * @param name        物件的名称
      * @param description 物件的描述文本
      * @param weight      物件的重量（千克）
      */
-    public Item(String description, double weight)
+    public Item(String name, String description, double weight)
     {
+        this.name = name;
         this.description = description;
         this.weight = weight;
+    }
+
+    /**
+     * 返回物件的名称。
+     *
+     * @return 物件名称
+     */
+    public String getName()
+    {
+        return name;
     }
 
     /**
