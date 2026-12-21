@@ -10,6 +10,12 @@ package cn.edu.whut.sept.zuul;
  */
 public class EatAction implements CommandAction
 {
+    /** 魔法饼干的名称，用于命令识别与物件查找。 */
+    public static final String COOKIE_NAME = "cookie";
+    /** 魔法饼干的描述。 */
+    public static final String COOKIE_DESCRIPTION = "a magic cookie";
+    /** 魔法饼干的重量（千克）。 */
+    public static final double COOKIE_WEIGHT = 1.0;
     /** 吃掉魔法饼干后增加的负重上限（千克）。 */
     private static final double CAPACITY_INCREASE = 50.0;
 
@@ -31,13 +37,13 @@ public class EatAction implements CommandAction
             return false;
         }
 
-        if (!command.getSecondWord().equalsIgnoreCase("cookie")) {
+        if (!command.getSecondWord().equalsIgnoreCase(COOKIE_NAME)) {
             System.out.println("You can only eat a magic cookie.");
             return false;
         }
 
         Player player = game.getPlayer();
-        Item cookie = player.findItem("cookie");
+        Item cookie = player.findItem(COOKIE_NAME);
         if (cookie == null) {
             System.out.println("You don't have a magic cookie to eat.");
             return false;

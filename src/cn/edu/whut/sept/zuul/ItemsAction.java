@@ -1,7 +1,5 @@
 package cn.edu.whut.sept.zuul;
 
-import java.util.List;
-
 /**
  * {@code items} 命令的具体实现。
  * <p>
@@ -14,6 +12,9 @@ public class ItemsAction implements CommandAction
 {
     /**
      * 执行 {@code items} 命令。
+     * <p>
+     * 分别委托 {@link Room#getItemsDescription()} 与 {@link Player#getItemsDescription()}
+     * 生成房间物件与随身物件的描述信息，避免重复的格式化逻辑。
      *
      * @param game    游戏主控对象（用于获取当前房间与玩家）
      * @param command 解析后的命令（本命令不使用第二词）
@@ -22,32 +23,8 @@ public class ItemsAction implements CommandAction
     @Override
     public boolean execute(Game game, Command command)
     {
-        Room room = game.getCurrentRoom();
-        Player player = game.getPlayer();
-
-        // 当前房间内的物件
-        List<Item> roomItems = room.getItems();
-        System.out.println("Items in this room (total weight " + room.getTotalWeight() + " kg):");
-        if (roomItems.isEmpty()) {
-            System.out.println("  (none)");
-        } else {
-            for (Item item : roomItems) {
-                System.out.println("  - " + item.getDetail());
-            }
-        }
-
-        // 玩家随身携带的物件
-        List<Item> carried = player.getInventory();
-        System.out.println("Items carried by " + player.getName()
-                + " (total weight " + player.getTotalWeight()
-                + " kg, limit " + player.getMaxWeight() + " kg):");
-        if (carried.isEmpty()) {
-            System.out.println("  (none)");
-        } else {
-            for (Item item : carried) {
-                System.out.println("  - " + item.getDetail());
-            }
-        }
+        System.out.println(game.getCurrentRoom().getItemsDescription());
+        System.out.println(game.getPlayer().getItemsDescription());
         return false;
     }
 }

@@ -169,4 +169,24 @@ public class Player
         }
         return null;
     }
+
+    /**
+     * 返回玩家随身物件的描述信息（含总重量与负重上限），供 {@code items} 命令展示。
+     *
+     * @return 随身物件的描述字符串
+     */
+    public String getItemsDescription()
+    {
+        StringBuilder sb = new StringBuilder("Items carried by " + name
+                + " (total weight " + getTotalWeight()
+                + " kg, limit " + maxWeight + " kg):");
+        if (inventory.isEmpty()) {
+            sb.append("\n  (none)");
+        } else {
+            for (Item item : inventory) {
+                sb.append("\n  - ").append(item.getDetail());
+            }
+        }
+        return sb.toString();
+    }
 }

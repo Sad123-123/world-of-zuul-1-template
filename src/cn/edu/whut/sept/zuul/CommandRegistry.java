@@ -1,6 +1,6 @@
 package cn.edu.whut.sept.zuul;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -23,7 +23,7 @@ public class CommandRegistry
      */
     public CommandRegistry()
     {
-        actions = new HashMap<>();
+        actions = new LinkedHashMap<>();
     }
 
     /**

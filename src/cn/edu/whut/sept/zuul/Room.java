@@ -128,7 +128,7 @@ public class Room
         if (items.isEmpty()) {
             return "There are no items in this room.";
         }
-        StringBuilder sb = new StringBuilder("Items in this room:");
+        StringBuilder sb = new StringBuilder("Items in this room (total weight " + getTotalWeight() + " kg):");
         for (Item item : items) {
             sb.append("\n  - ").append(item.getDetail());
         }

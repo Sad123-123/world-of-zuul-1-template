@@ -23,6 +23,9 @@ import java.util.Deque;
  */
 public class Game
 {
+    /** 玩家默认姓名。 */
+    private static final String DEFAULT_PLAYER_NAME = "player";
+
     /** 解析器，用于读取并解析用户的输入。 */
     private Parser parser;
     /** 玩家对象，保存玩家状态（姓名、当前房间、随身物品等）。 */
@@ -33,12 +36,22 @@ public class Game
     private final Deque<Room> roomHistory;
 
     /**
-     * 构造游戏，创建房间迷宫、玩家、命令注册表与解析器。
+     * 使用默认玩家姓名构造游戏。
      */
     public Game()
     {
+        this(DEFAULT_PLAYER_NAME);
+    }
+
+    /**
+     * 构造游戏，创建房间迷宫、玩家、命令注册表与解析器。
+     *
+     * @param playerName 玩家姓名
+     */
+    public Game(String playerName)
+    {
         Room startRoom = createRooms();
-        player = new Player("player", startRoom);
+        player = new Player(playerName, startRoom);
         registry = new CommandRegistry();
         registerCommands();
         parser = new Parser(registry);
@@ -111,7 +124,8 @@ public class Game
         // 随机选择一个房间放置 magic cookie
         Room[] rooms = { outside, theater, pub, lab, office };
         int randomIndex = (int) (Math.random() * rooms.length);
-        rooms[randomIndex].addItem(new Item("cookie", "a magic cookie", 1.0));
+        rooms[randomIndex].addItem(new Item(EatAction.COOKIE_NAME,
+                EatAction.COOKIE_DESCRIPTION, EatAction.COOKIE_WEIGHT));
 
         return outside;  // 游戏从 outside 房间开始
     }
