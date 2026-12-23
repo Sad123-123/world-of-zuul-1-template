@@ -12,9 +12,9 @@ import java.util.Deque;
  * 如果想开始执行这个游戏，需要创建 {@link Game} 类的一个实例并调用其
  * {@link #play()} 方法。
  * <p>
- * {@link Game} 类的实例将创建并初始化所有其他类：它创建所有房间并将它们连接成迷宫；
- * 它创建玩家 {@link Player}、命令注册表 {@link CommandRegistry} 并登记所有命令；
- * 它创建解析器接收用户输入，并将用户输入转换成命令后开始运行游戏。
+ * {@link Game} 类的实例将创建并初始化所有其他类：它创建游戏世界 {@link World}
+ * （其中包含所有房间及其连接）；它创建玩家 {@link Player}、命令注册表 {@link CommandRegistry}
+ * 并登记所有命令；它创建解析器接收用户输入，并将用户输入转换成命令后开始运行游戏。
  * 命令的分派采用命令（Command）模式实现，由 {@link CommandAction} 的各具体实现类负责
  * 具体命令的处理逻辑。
  *
@@ -26,6 +26,8 @@ public class Game
     /** 玩家默认姓名。 */
     private static final String DEFAULT_PLAYER_NAME = "player";
 
+    /** 游戏世界，保存所有房间及其连接关系。 */
+    private World world;
     /** 解析器，用于读取并解析用户的输入。 */
     private Parser parser;
     /** 玩家对象，保存玩家状态（姓名、当前房间、随身物品等）。 */
@@ -44,14 +46,14 @@ public class Game
     }
 
     /**
-     * 构造游戏，创建房间迷宫、玩家、命令注册表与解析器。
+     * 构造游戏，创建游戏世界、玩家、命令注册表与解析器。
      *
      * @param playerName 玩家姓名
      */
     public Game(String playerName)
     {
-        Room startRoom = createRooms();
-        player = new Player(playerName, startRoom);
+        world = new World();
+        player = new Player(playerName, world.getStartRoom());
         registry = new CommandRegistry();
         registerCommands();
         parser = new Parser(registry);
@@ -75,59 +77,6 @@ public class Game
         registry.register("drop", new DropAction());
         registry.register("items", new ItemsAction());
         registry.register("eat", new EatAction());
-    }
-
-    /**
-     * 创建所有房间对象并连接其出口，用以构建迷宫。
-     * <p>
-     * 共创建 5 个房间（outside、theater、pub、lab、office），
-     * 并通过 {@link Room#setExit(String, Room)} 建立它们之间的方向联系；
-     * 向房间中放置物件，并随机选择一个房间放置 magic cookie。
-     *
-     * @return 游戏的起点房间（outside）
-     */
-    private Room createRooms()
-    {
-        Room outside, theater, pub, lab, office;
-
-        // 创建房间
-        outside = new Room("outside the main entrance of the university");
-        theater = new Room("in a lecture theater");
-        pub = new Room("in the campus pub");
-        lab = new Room("in a computing lab");
-        office = new Room("in the computing admin office");
-
-        // 初始化各房间的出口
-        outside.setExit("east", theater);
-        outside.setExit("south", lab);
-        outside.setExit("west", pub);
-
-        theater.setExit("west", outside);
-
-        pub.setExit("east", outside);
-
-        lab.setExit("north", outside);
-        lab.setExit("east", office);
-
-        office.setExit("west", lab);
-
-        // 向房间中放置物件
-        outside.addItem(new Item("sign", "a university sign", 10.0));
-        outside.addItem(new Item("bench", "a wooden bench", 25.0));
-        theater.addItem(new Item("projector", "a projector", 12.0));
-        pub.addItem(new Item("beer", "a pint of beer", 0.5));
-        pub.addItem(new Item("stool", "a bar stool", 5.0));
-        lab.addItem(new Item("computer", "a computer", 8.0));
-        lab.addItem(new Item("keyboard", "a keyboard", 1.0));
-        office.addItem(new Item("cabinet", "a filing cabinet", 40.0));
-
-        // 随机选择一个房间放置 magic cookie
-        Room[] rooms = { outside, theater, pub, lab, office };
-        int randomIndex = (int) (Math.random() * rooms.length);
-        rooms[randomIndex].addItem(new Item(EatAction.COOKIE_NAME,
-                EatAction.COOKIE_DESCRIPTION, EatAction.COOKIE_WEIGHT));
-
-        return outside;  // 游戏从 outside 房间开始
     }
 
     /**
@@ -194,6 +143,16 @@ public class Game
     public void showCommands()
     {
         registry.showAll();
+    }
+
+    /**
+     * 返回游戏世界。
+     *
+     * @return 游戏世界
+     */
+    public World getWorld()
+    {
+        return world;
     }
 
     /**

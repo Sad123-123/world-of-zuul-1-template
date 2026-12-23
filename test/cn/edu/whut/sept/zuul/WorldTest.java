@@ -1,0 +1,55 @@
+package cn.edu.whut.sept.zuul;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * {@link World} 类的单元测试。
+ */
+public class WorldTest
+{
+    /**
+     * 测试起始房间为 outside。
+     */
+    @Test
+    public void testStartRoom()
+    {
+        World world = new World();
+        assertTrue(world.getStartRoom().getShortDescription().contains("outside"));
+    }
+
+    /**
+     * 测试世界共包含 5 个房间。
+     */
+    @Test
+    public void testFiveRooms()
+    {
+        World world = new World();
+        assertEquals(5, world.getRooms().size());
+    }
+
+    /**
+     * 测试房间出口连接正确。
+     */
+    @Test
+    public void testRoomConnections()
+    {
+        World world = new World();
+        Room outside = world.getStartRoom();
+
+        assertNotNull(outside.getExit("east"));
+        assertNotNull(outside.getExit("south"));
+        assertNotNull(outside.getExit("west"));
+        assertNull(outside.getExit("north"));
+
+        // east 是 theater，其 west 出口应回到 outside
+        Room theater = outside.getExit("east");
+        assertNotNull(theater);
+        assertSame(outside, theater.getExit("west"));
+    }
+}
