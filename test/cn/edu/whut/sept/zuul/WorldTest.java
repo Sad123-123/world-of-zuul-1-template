@@ -24,13 +24,13 @@ public class WorldTest
     }
 
     /**
-     * 测试世界共包含 5 个房间。
+     * 测试世界共包含 6 个房间（5 个基础房间 + 1 个传输房间）。
      */
     @Test
-    public void testFiveRooms()
+    public void testSixRooms()
     {
         World world = new World();
-        assertEquals(5, world.getRooms().size());
+        assertEquals(6, world.getRooms().size());
     }
 
     /**
@@ -47,9 +47,24 @@ public class WorldTest
         assertNotNull(outside.getExit("west"));
         assertNull(outside.getExit("north"));
 
-        // east 是 theater，其 west 出口应回到 outside
         Room theater = outside.getExit("east");
         assertNotNull(theater);
         assertSame(outside, theater.getExit("west"));
+    }
+
+    /**
+     * 测试 office 东侧连接传输房间。
+     */
+    @Test
+    public void testTransporterRoomConnected()
+    {
+        World world = new World();
+        Room outside = world.getStartRoom();
+        Room lab = outside.getExit("south");
+        Room office = lab.getExit("east");
+
+        Room transporter = office.getExit("east");
+        assertNotNull(transporter);
+        assertTrue(transporter instanceof TransporterRoom);
     }
 }

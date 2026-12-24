@@ -1,5 +1,43 @@
 # 软件工程实训任务一：代码规范与标注
 
+## 项目运行说明
+
+本项目是 World of Zuul 文本冒险游戏的扩展实现，已完成命令模式重构及多项功能扩充。
+
+### 运行方式
+
+```bash
+# 使用 Maven 编译
+mvn -q compile
+
+# 运行游戏
+java -Dfile.encoding=UTF-8 -cp target/classes cn.edu.whut.sept.zuul.Main
+```
+
+### 命令列表
+
+| 命令 | 格式 | 说明 |
+|------|------|------|
+| `help` | `help` | 显示帮助与命令列表 |
+| `go` | `go <方向>` | 向指定方向移动（east/west/south/north） |
+| `back` | `back` | 回退到上一个房间 |
+| `look` | `look` | 查看当前房间及房间内物件 |
+| `take` | `take <物件名>` | 拾取房间内指定物件 |
+| `drop` | `drop <物件名>` / `drop all` | 丢弃某件或全部随身物件 |
+| `items` | `items` | 查看房间与随身物件及重量 |
+| `eat` | `eat cookie` | 吃掉魔法饼干，增长负重 |
+| `quit` | `quit` | 退出游戏 |
+
+> 此外，游戏含有一个传输房间：进入后会被随机传送到另一个房间。
+
+### 单元测试
+
+```bash
+mvn test
+```
+
+测试代码位于 `test/` 目录，采用 JUnit 5 编写。
+
 ## 任务目的
 * 理解软件代码规范的重要性
 * 理解代码变化对软件质量带来的影响

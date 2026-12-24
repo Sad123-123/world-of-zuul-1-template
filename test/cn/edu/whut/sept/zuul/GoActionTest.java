@@ -1,5 +1,6 @@
 package cn.edu.whut.sept.zuul;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,5 +50,23 @@ public class GoActionTest
 
         assertNotSame(start, game.getCurrentRoom());
         assertTrue(output.contains("lecture theater"));
+    }
+
+    /**
+     * 测试进入传输房间后被随机传送到其他房间。
+     */
+    @Test
+    public void testGoIntoTransporterTeleports()
+    {
+        Game game = new Game();
+        // 导航到 office（office 东侧是传输房间）
+        game.moveTo(game.getCurrentRoom().getExit("south"));   // outside -> lab
+        game.moveTo(game.getCurrentRoom().getExit("east"));    // lab -> office
+
+        String output = OutputCaptor.capture(() ->
+                new GoAction().execute(game, new Command("go", "east")));
+
+        assertTrue(output.contains("teleported"));
+        assertFalse(game.getCurrentRoom() instanceof TransporterRoom);
     }
 }

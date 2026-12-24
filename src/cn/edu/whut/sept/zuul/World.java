@@ -49,20 +49,39 @@ public class World
     }
 
     /**
-     * 创建并连接所有房间，布置物件，并随机放置 magic cookie。
+     * 创建并连接所有房间，布置物件，随机放置 magic cookie，并加入传输房间。
      *
      * @return 起始房间
      */
     private Room buildRooms()
     {
-        // 创建房间
+        // 创建 5 个基础房间
         Room outside = createRoom("outside the main entrance of the university");
         Room theater = createRoom("in a lecture theater");
         Room pub = createRoom("in the campus pub");
         Room lab = createRoom("in a computing lab");
         Room office = createRoom("in the computing admin office");
 
-        // 初始化各房间的出口
+        // 向房间中放置物件
+        outside.addItem(new Item("sign", "a university sign", 10.0));
+        outside.addItem(new Item("bench", "a wooden bench", 25.0));
+        theater.addItem(new Item("projector", "a projector", 12.0));
+        pub.addItem(new Item("beer", "a pint of beer", 0.5));
+        pub.addItem(new Item("stool", "a bar stool", 5.0));
+        lab.addItem(new Item("computer", "a computer", 8.0));
+        lab.addItem(new Item("keyboard", "a keyboard", 1.0));
+        office.addItem(new Item("cabinet", "a filing cabinet", 40.0));
+
+        // 随机选择一个基础房间放置 magic cookie（传输房间尚未加入，避免饼干落在传输房间）
+        int cookieIndex = (int) (Math.random() * rooms.size());
+        rooms.get(cookieIndex).addItem(new Item(EatAction.COOKIE_NAME,
+                EatAction.COOKIE_DESCRIPTION, EatAction.COOKIE_WEIGHT));
+
+        // 创建传输房间并加入世界
+        TransporterRoom transporter = new TransporterRoom("in a strange transporter room", rooms);
+        rooms.add(transporter);
+
+        // 初始化各房间的出口（含传输房间）
         outside.setExit("east", theater);
         outside.setExit("south", lab);
         outside.setExit("west", pub);
@@ -75,21 +94,9 @@ public class World
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+        office.setExit("east", transporter);
 
-        // 向房间中放置物件
-        outside.addItem(new Item("sign", "a university sign", 10.0));
-        outside.addItem(new Item("bench", "a wooden bench", 25.0));
-        theater.addItem(new Item("projector", "a projector", 12.0));
-        pub.addItem(new Item("beer", "a pint of beer", 0.5));
-        pub.addItem(new Item("stool", "a bar stool", 5.0));
-        lab.addItem(new Item("computer", "a computer", 8.0));
-        lab.addItem(new Item("keyboard", "a keyboard", 1.0));
-        office.addItem(new Item("cabinet", "a filing cabinet", 40.0));
-
-        // 随机选择一个房间放置 magic cookie
-        int randomIndex = (int) (Math.random() * rooms.size());
-        rooms.get(randomIndex).addItem(new Item(EatAction.COOKIE_NAME,
-                EatAction.COOKIE_DESCRIPTION, EatAction.COOKIE_WEIGHT));
+        transporter.setExit("west", office);
 
         return outside;  // 游戏从 outside 房间开始
     }
